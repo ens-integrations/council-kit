@@ -1,5 +1,10 @@
 import { chains, transports } from "src/lib/wagmi";
-import { PublicClient, createPublicClient } from "viem";
+import {
+  BaseError,
+  ContractFunctionRevertedError,
+  PublicClient,
+  createPublicClient,
+} from "viem";
 import { UsePublicClientReturnType } from "wagmi";
 
 export type EnsRecords = Record<string, string | null>;
@@ -31,7 +36,19 @@ export async function getBulkEnsRecords(
 
   const records = await Promise.all(
     addresses.map(async (address): Promise<[string, string | null]> => {
-      return [address, await ensClient.getEnsName({ address })];
+      try {
+        return [address, await ensClient.getEnsName({ address })];
+      } catch (error) {
+        // The lookup reverts for malformed names, so we return null for those to
+        // avoid failing the lookup of all the other addresses.
+        if (
+          error instanceof BaseError &&
+          error.walk((e) => e instanceof ContractFunctionRevertedError)
+        ) {
+          return [address, null];
+        }
+        throw error;
+      }
     }),
   );
 
