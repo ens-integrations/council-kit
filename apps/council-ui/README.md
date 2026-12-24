@@ -10,7 +10,6 @@ Council UI is a reference user interface for the Council protocol. This project 
 | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | Open source CSS framework for inline component styling.                                          |
 | [DaisyUI](https://github.com/saadeghi/daisyui)              | Popular Tailwind CSS component library.                                                          |
 | [wagmi](https://github.com/wagmi-dev/wagmi)                 | React Hooks for Ethereum.                                                                        |
-| [ENS.js](https://github.com/ensdomains/ensjs-v3)            | ENS JavaScript library.                                                                          |
 
 ## Getting started
 
