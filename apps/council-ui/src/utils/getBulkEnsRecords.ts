@@ -1,5 +1,5 @@
 import {
-  UnsupportedNetworkError,
+  UnsupportedChainError,
   createEnsPublicClient,
 } from "@ensdomains/ensjs";
 import { getName } from "@ensdomains/ensjs/public";
@@ -23,25 +23,7 @@ export async function getBulkEnsRecords(
   client: PublicClient | UsePublicClientReturnType,
   options?: { chunkSize?: number },
 ): Promise<EnsRecords> {
-  let chain: any = client?.chain || chains[0];
-
-  // ensjs is currently incompatible with viem v2. There's a PR to fix this
-  // here: https://github.com/ensdomains/ensjs-v3/pull/175.
-  // Until then, we have to manually patch the chain definition for mainnet to
-  // look like the one ensjs expects.
-  if (chain.id === 1) {
-    chain = {
-      ...chain,
-      network: "homestead",
-      contracts: {
-        ...chain.contracts,
-        ensUniversalResolver: {
-          address: "0xc0497E381f536Be9ce14B0dD3817cBcAe57d2F62",
-          blockCreated: 16966585,
-        },
-      },
-    };
-  }
+  const chain: any = client?.chain || chains[0];
 
   let ensClient: ReturnType<typeof createEnsPublicClient>;
   try {
@@ -51,7 +33,7 @@ export async function getBulkEnsRecords(
     }) as ReturnType<typeof createEnsPublicClient>;
   } catch (error) {
     // Not every network is supported by ENS, so we return null for all addresses
-    if (error instanceof UnsupportedNetworkError) {
+    if (error instanceof UnsupportedChainError) {
       return Object.fromEntries(addresses.map((address) => [address, null]));
     }
   }
